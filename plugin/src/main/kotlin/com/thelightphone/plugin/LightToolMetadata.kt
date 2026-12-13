@@ -208,6 +208,10 @@ object LightToolPolicy {
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_CONTACTS",
+        // LightNature: lets the tool switch LightOS's grayscale filter off while it is open,
+        // so photos show in colour. Signature|privileged|development: does nothing until
+        // the user grants it once with `adb shell pm grant <pkg> android.permission.WRITE_SECURE_SETTINGS`.
+        "android.permission.WRITE_SECURE_SETTINGS",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.NFC",

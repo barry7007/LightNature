@@ -1,10 +1,29 @@
 [tool]
-id = "com.example.mytool"
-label = "Light SDK Tool"
-versionCode = 1
+id = "com.nature.lp3"
+label = "Nature"
+versionCode = 7
 versionName = "1.0.0"
-permissions = ["android.permission.INTERNET"]
-capabilities = []
-# for the LightOS emulator, use the line below and build with -DlightSdk.allowAltServerPackage=true
-# serverPackage = "com.thelightphone.sdk.emulator"
+orientation = "portrait"
+# Camera identifies plants, the microphone identifies birds, and location tags an
+# observation (and will later narrow the bird model to species plausible here).
+# Location comes from Light's location API and is granted from Light's in-app prompt
+# (LightOS 596+; before that it needed an adb grant). See NatureLocation.kt.
+permissions = [
+    "android.permission.INTERNET",
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    # Lets the tool switch LightOS's display grayscale filter off while it is open, so the
+    # species photographs are seen in colour — the LP3 has an ordinary colour screen and the
+    # grey comes from an accessibility filter. LightOS's own Camera and Album do the same.
+    # Signature|privileged|development, so it must be granted once per install:
+    #   adb shell pm grant com.nature.lp3 \
+    #     android.permission.WRITE_SECURE_SETTINGS
+    # Without the grant nothing breaks; the photos simply stay grey.
+    "android.permission.WRITE_SECURE_SETTINGS",
+    # PLANTS → ALBUM (AlbumScreen.kt, Light's LightMedia). Granted from Light's in-app prompt
+    # since LightOS 596; on 592 it needed adb pm grant once per install.
+    "android.permission.READ_MEDIA_IMAGES",
+]
 serverPackage = "com.lightos"

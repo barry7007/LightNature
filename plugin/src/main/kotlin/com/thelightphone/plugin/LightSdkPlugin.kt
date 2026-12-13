@@ -26,8 +26,9 @@ class LightSdkPlugin : Plugin<Project> {
             }
         }
 
+        // LightNature: LiteRT for on-device bird recognition, see LocalDependencyAllowlist.
         fun isAllowedCoordinate(group: String, name: String): Boolean =
-            ALLOWED_DEPENDENCIES.any { entry ->
+            (ALLOWED_DEPENDENCIES + LocalDependencyAllowlist.EXTRA_DEPENDENCIES).any { entry ->
                 if (':' in entry) {
                     val coordinate = "$group:$name"
                     coordinate == entry || coordinate.startsWith("$entry-")
@@ -54,7 +55,8 @@ class LightSdkPlugin : Plugin<Project> {
                 if (dependencyViolations.isNotEmpty()) {
                     appendLine()
                     appendLine("Allowed dependencies:")
-                    ALLOWED_DEPENDENCIES.sorted().forEach { appendLine("  $it") }
+                    (ALLOWED_DEPENDENCIES + LocalDependencyAllowlist.EXTRA_DEPENDENCIES)
+                        .sorted().forEach { appendLine("  $it") }
                 }
             }
         }
