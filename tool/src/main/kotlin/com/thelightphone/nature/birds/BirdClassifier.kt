@@ -105,7 +105,7 @@ class BirdClassifier(
         for (index in logits.indices) {
             val probability = sigmoid(logits[index]) *
                 (1 - metaInfluence + metaInfluence * priors[index])
-            if (probability >= minimumProbability) {
+            if (probability >= minimumProbability && labels.isBird(index)) {
                 detections += BirdDetection(
                     speciesIndex = index,
                     probability = probability,

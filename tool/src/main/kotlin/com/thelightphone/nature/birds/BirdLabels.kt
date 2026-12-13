@@ -26,7 +26,19 @@ class BirdLabels private constructor(
     fun norwegianName(index: Int): String? = norwegian.getOrNull(index)?.takeIf { it.isNotBlank() }
     fun englishName(index: Int): String? = english.getOrNull(index)?.takeIf { it.isNotBlank() }
 
+    /**
+     * False for BirdNET's eleven non-bird classes (Dog, Engine, Human vocal, Siren, …). They
+     * are what the model uses to say "that was not a bird"; shown as finds they would offer
+     * to save a car. Real species all have a two-part Latin name, these have none.
+     */
+    fun isBird(index: Int): Boolean = latin.getOrNull(index)?.let { it !in NON_BIRD_CLASSES } ?: false
+
     companion object {
+        private val NON_BIRD_CLASSES = setOf(
+            "Dog", "Engine", "Environmental", "Fireworks", "Gun", "Human non-vocal",
+            "Human vocal", "Human whistle", "Noise", "Power tools", "Siren",
+        )
+
         /** [readAsset] is the SDK's asset reader — a tool has no other way in. */
         fun load(readAsset: (String) -> ByteArray): BirdLabels {
             val no = readAsset("birdnet/labels_no.txt").decodeToString().lines()

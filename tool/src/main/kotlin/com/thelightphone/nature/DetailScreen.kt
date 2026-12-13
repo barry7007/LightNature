@@ -21,6 +21,7 @@ import com.thelightphone.nature.data.Observation
 import com.thelightphone.nature.media.PhotoFiles
 import com.thelightphone.nature.media.rememberThumbnail
 import com.thelightphone.nature.text.LocalStrings
+import com.thelightphone.nature.text.speciesName
 import com.thelightphone.nature.text.NatureStrings
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
@@ -345,18 +346,19 @@ private fun Divider() {
 private fun Boolean.yesNo(strings: NatureStrings): String = if (this) strings.yes else strings.no
 
 /**
- * Norwegian, then English, then Latin — same order as the collection, and the same order
- * whichever language the interface is in. A species' name is not interface text: the
- * Norwegian name is the one Artsdatabanken gave it and the one stored on the row, and
- * hiding it because the buttons say SETTINGS rather than INNSTILLINGER would lose
- * information rather than translate it. Every name it has is on the page regardless.
+ * The headline name, in the interface language (see [speciesName]). Every other name the
+ * species has is listed beneath it, so switching language hides nothing.
  */
 internal fun Observation.displayName(strings: NatureStrings): String =
-    norwegianName ?: commonName ?: scientificName ?: strings.unknownSpecies
+    speciesName(strings.language, norwegianName, commonName, scientificName) ?: strings.unknownSpecies
 
 /** The names not already used as the headline, in the same order, without repeats. */
 private fun Observation.secondaryNames(strings: NatureStrings): List<String> =
-    listOfNotNull(norwegianName, commonName, scientificName)
+    (if (strings.language == com.thelightphone.nature.text.Language.English) {
+        listOfNotNull(commonName, scientificName, norwegianName)
+    } else {
+        listOfNotNull(norwegianName, commonName, scientificName)
+    })
         .filter { !it.equals(displayName(strings), ignoreCase = true) }
         .distinct()
 

@@ -268,8 +268,8 @@ class NatureViewModel(
             ) { rows, settings -> rows to settings }
                 .collect { (rows, settings) ->
                     _uiState.value = _uiState.value.copy(
-                        plants = rows.filter { it.kind == Kind.Plant }.sortedBy(settings.sortOrder),
-                        birds = rows.filter { it.kind == Kind.Bird }.sortedBy(settings.sortOrder),
+                        plants = rows.filter { it.kind == Kind.Plant }.sortedBy(settings.sortOrder, settings.language),
+                        birds = rows.filter { it.kind == Kind.Bird }.sortedBy(settings.sortOrder, settings.language),
                         showPhotos = settings.showPhotos,
                         sortOrder = settings.sortOrder,
                         language = settings.language,
@@ -863,8 +863,8 @@ class NatureViewModel(
  */
 private val NORWEGIAN: Collator = Collator.getInstance(Locale.forLanguageTag("nb-NO"))
 
-private fun List<SpeciesEntry>.sortedBy(order: SortOrder): List<SpeciesEntry> = when (order) {
-    SortOrder.Alphabetical -> sortedWith { a, b -> NORWEGIAN.compare(a.displayName, b.displayName) }
+private fun List<SpeciesEntry>.sortedBy(order: SortOrder, language: Language): List<SpeciesEntry> = when (order) {
+    SortOrder.Alphabetical -> sortedWith { a, b -> NORWEGIAN.compare(a.displayName(language), b.displayName(language)) }
     SortOrder.Newest -> sortedByDescending { it.observedAtMs }
 }
 

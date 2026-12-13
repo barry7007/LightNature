@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.thelightphone.nature.identify.Candidate
 import com.thelightphone.nature.text.LocalStrings
+import com.thelightphone.nature.text.speciesName
 import com.thelightphone.sdk.checkPermission
 import com.thelightphone.sdk.rememberPermissionRequestLauncher
 import com.thelightphone.sdk.shared.LightServiceMethod
@@ -155,7 +156,7 @@ private fun ColumnScope.Listening(state: BirdState, onStop: () -> Unit) {
             state.heard.forEach { detection ->
                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 0.3f.gridUnitsAsDp())) {
                     LightText(
-                        text = detection.norwegianName ?: detection.englishName ?: detection.scientificName,
+                        text = speciesName(strings.language, detection.norwegianName, detection.englishName, detection.scientificName).orEmpty(),
                         variant = LightTextVariant.Copy,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -215,7 +216,7 @@ fun ColumnScope.BirdResultsScreen(
                 )
                 Column(modifier = Modifier.padding(start = 1f.gridUnitsAsDp())) {
                     LightText(
-                        text = candidate.norwegianName ?: candidate.commonName ?: candidate.scientificName,
+                        text = speciesName(strings.language, candidate.norwegianName, candidate.commonName, candidate.scientificName).orEmpty(),
                         variant = LightTextVariant.Copy,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

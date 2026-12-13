@@ -8,7 +8,7 @@ kept in one list, with where and when you found it.
 
 - **BIRDS**: press Listen, and the tool names every bird it hears until you press Stop. It runs
   [BirdNET](https://github.com/kahst/BirdNET-Analyzer) on the phone, so it works without a signal
-  once the model is downloaded (about 40 MB, on first use). Tick the birds you want to keep.
+  once the models are downloaded (about 25 MB, on first use). Tick the birds you want to keep.
 - **PLANTS**: take a photo, or pick one from the album, and choose from Pl@ntNet's best matches.
 - **FOUND**: everything you've kept, plants on the left and birds on the right. Each species has
   its own page with every time and place you found it.

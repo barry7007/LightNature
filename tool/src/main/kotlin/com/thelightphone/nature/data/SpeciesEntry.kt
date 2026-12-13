@@ -1,5 +1,8 @@
 package com.thelightphone.nature.data
 
+import com.thelightphone.nature.text.Language
+import com.thelightphone.nature.text.speciesName
+
 /**
  * One species as the collection shows it: the FIRST time it was identified, plus how many
  * times it has been seen since.
@@ -27,13 +30,9 @@ data class SpeciesEntry(
     /** Total rows for this species, so the list can read "Kråke ×4". */
     val sightings: Int,
 ) {
-    /**
-     * What to show: Norwegian, then English, then Latin. Norwegian first because it is
-     * the point of the Artsdatabanken lookup; Latin last because it is the one name that
-     * always exists for a plant and never reads as a name to a person.
-     */
-    val displayName: String get() =
-        norwegianName ?: commonName ?: scientificName ?: UNNAMED
+    /** The name to show, in the interface [language]; see [speciesName]. */
+    fun displayName(language: Language): String =
+        speciesName(language, norwegianName, commonName, scientificName) ?: UNNAMED
 
     private companion object {
         /**

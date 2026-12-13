@@ -170,7 +170,7 @@ private fun RowScope.Cell(
                 if (thumbnail != null) {
                     Image(
                         bitmap = thumbnail,
-                        contentDescription = entry.displayName.ifEmpty { strings.unknownSpecies },
+                        contentDescription = entry.displayName(strings.language).ifEmpty { strings.unknownSpecies },
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -184,7 +184,7 @@ private fun RowScope.Cell(
         // beside it and the columns would stop lining up — the one thing this layout
         // exists to guarantee. Full names live on the detail page.
         LightText(
-            text = entry.displayName.ifEmpty { strings.unknownSpecies },
+            text = entry.displayName(strings.language).ifEmpty { strings.unknownSpecies },
             variant = LightTextVariant.Detail,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
