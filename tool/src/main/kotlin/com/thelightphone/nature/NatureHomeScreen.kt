@@ -20,6 +20,7 @@ import com.thelightphone.nature.birds.BirdLabels
 import com.thelightphone.nature.identify.PlantIdentifier
 import com.thelightphone.nature.media.PhotoFiles
 import com.thelightphone.nature.prefs.NaturePreferences
+import com.thelightphone.nature.identify.KeyCheck
 import com.thelightphone.nature.text.LocalStrings
 import com.thelightphone.nature.text.NatureStrings
 import com.thelightphone.nature.text.stringsFor
@@ -129,13 +130,13 @@ class NatureHomeScreen(private val sealedActivity: SealedLightActivity) :
                 if (state.screen is NatureScreen.PlantNetKey) {
                     // The SDK's editor is a whole screen with its own bar and keyboard.
                     val keyboardOptions = rememberKeyboardOptions()
-                    val keyState = rememberTextFieldState(state.plantNetKey)
+                    val keyState = rememberTextFieldState(state.pendingKey ?: state.plantNetKey)
                     LightTextInputEditor(
                         title = strings.plantNetKeySetting,
                         state = keyState,
                         keyboardOptionsFlow = keyboardOptions,
                         onSubmit = { viewModel.savePlantNetKey(it.toString()) },
-                        onBack = viewModel::back,
+                        onBack = viewModel::cancelKeyEdit,
                         singleLine = true,
                         autoCapitalize = false,
                         modifier = Modifier.background(LightThemeTokens.colors.background),
@@ -306,10 +307,33 @@ class NatureHomeScreen(private val sealedActivity: SealedLightActivity) :
                                 useFor = state.useFor,
                                 plantNetKey = state.plantNetKey,
                                 onToggleShowPhotos = viewModel::toggleShowPhotos,
-                                onSetSortOrder = viewModel::setSortOrder,
-                                onSetLanguage = viewModel::setLanguage,
-                                onSetUseFor = viewModel::setUseFor,
+                                onOpenChoice = { viewModel.push(NatureScreen.Choose(it)) },
                                 onEditPlantNetKey = { viewModel.push(NatureScreen.PlantNetKey) },
+                            )
+
+                            is NatureScreen.Choose -> ChoiceScreen(
+                                choiceOptions(
+                                    setting = screen.setting,
+                                    useFor = state.useFor,
+                                    sortOrder = state.sortOrder,
+                                    language = state.language,
+                                    strings = strings,
+                                    onSetUseFor = { viewModel.choose { viewModel.setUseFor(it) } },
+                                    onSetSortOrder = { viewModel.choose { viewModel.setSortOrder(it) } },
+                                    onSetLanguage = { viewModel.choose { viewModel.setLanguage(it) } },
+                                ),
+                            )
+
+                            // What Pl@ntNet said about the key just entered. The whole page
+                            // is the button: on to where you were, or back to the editor.
+                            NatureScreen.KeyResult -> KeyResultScreen(
+                                text = when (val check = state.keyCheck) {
+                                    is KeyCheck.Works -> strings.keyWorks(check.dailyIdentifications)
+                                    KeyCheck.Rejected -> strings.keyRefused
+                                    KeyCheck.Unreachable -> strings.keyUnchecked
+                                    KeyCheck.Checking, null -> strings.keyChecking
+                                },
+                                onTap = viewModel::closeKeyCheck,
                             )
 
                             // Drawn above, outside the chrome.
@@ -399,7 +423,8 @@ private fun titleOf(screen: NatureScreen, strings: NatureStrings): String = when
     is NatureScreen.BirdResults -> strings.titleHeard
     NatureScreen.Settings -> strings.titleSettings
     NatureScreen.AlbumPick -> strings.titleAlbum
-    NatureScreen.PlantNetKey -> strings.plantNetKeySetting
+    NatureScreen.PlantNetKey, NatureScreen.KeyResult -> strings.plantNetKeySetting
+    is NatureScreen.Choose -> choiceTitle(screen.setting, strings)
     // Never asked for: the photo screen wears no top bar.
     is NatureScreen.Photo -> screen.label
 }

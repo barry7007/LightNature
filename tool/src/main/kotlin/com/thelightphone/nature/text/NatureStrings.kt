@@ -116,6 +116,13 @@ interface NatureStrings {
     /** Shown on PLANTS until a key is entered: what it is, where to get one, how to enter it. */
     val plantNetKeyNeeded: String
     val plantNetKeyRejected: String
+    val keyChecking: String
+    fun keyWorks(dailyIdentifications: Int?): String
+    val keyRefused: String
+    val keyUnchecked: String
+    val useForBothDetail: String
+    val useForBirdsDetail: String
+    val useForPlantsDetail: String
     val on: String
     val off: String
 

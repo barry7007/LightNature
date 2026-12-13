@@ -24,9 +24,9 @@ import com.thelightphone.sdk.ui.lightClickable
 /**
  * Settings, reached by the gear on the Found page.
  *
- * Each row is the setting and its current value; tapping the row changes it. No sub-
- * screens and no confirmation, because every one of these is instantly visible on the
- * page you came from and instantly reversible.
+ * Each row is the setting and its current value. Settings with several values open a page
+ * of their own to pick from ([ChoiceScreen]), so one stray tap cannot change them; the
+ * photos switch is the one plain on/off and stays a switch.
  */
 @Composable
 fun ColumnScope.SettingsScreen(
@@ -36,9 +36,7 @@ fun ColumnScope.SettingsScreen(
     useFor: UseFor,
     plantNetKey: String,
     onToggleShowPhotos: () -> Unit,
-    onSetSortOrder: (SortOrder) -> Unit,
-    onSetLanguage: (Language) -> Unit,
-    onSetUseFor: (UseFor) -> Unit,
+    onOpenChoice: (ChoiceSetting) -> Unit,
     onEditPlantNetKey: () -> Unit,
 ) {
     val strings = LocalStrings.current
@@ -49,24 +47,11 @@ fun ColumnScope.SettingsScreen(
             .fillMaxWidth()
             .padding(horizontal = 1f.gridUnitsAsDp()),
     ) {
-        // First, because it decides what the rest of the tool looks like. Cycles
-        // both → birds → plants → both; turning a kingdom off hides it, never deletes it.
+        // First, because it decides what the rest of the tool looks like.
         SettingRow(
             label = strings.useForSetting,
-            value = when (useFor) {
-                UseFor.Both -> strings.useForBoth
-                UseFor.Birds -> strings.useForBirds
-                UseFor.Plants -> strings.useForPlants
-            },
-            onClick = {
-                onSetUseFor(
-                    when (useFor) {
-                        UseFor.Both -> UseFor.Birds
-                        UseFor.Birds -> UseFor.Plants
-                        UseFor.Plants -> UseFor.Both
-                    },
-                )
-            },
+            value = useForLabel(useFor, strings),
+            onClick = { onOpenChoice(ChoiceSetting.UseFor) },
             toggled = null,
         )
         // Only while plants are on: with them off the key does nothing.
@@ -87,39 +72,96 @@ fun ColumnScope.SettingsScreen(
         )
         SettingRow(
             label = strings.order,
-            value = when (sortOrder) {
-                SortOrder.Alphabetical -> strings.orderAlphabetical
-                SortOrder.Newest -> strings.orderNewest
-            },
-            onClick = {
-                onSetSortOrder(
-                    when (sortOrder) {
-                        SortOrder.Alphabetical -> SortOrder.Newest
-                        SortOrder.Newest -> SortOrder.Alphabetical
-                    },
-                )
-            },
+            value = orderLabel(sortOrder, strings),
+            onClick = { onOpenChoice(ChoiceSetting.Order) },
             toggled = null,
         )
         SettingRow(
-            // The value is the language's own name for itself, never translated: it is
-            // what someone looking for Norwegian looks for, and what someone who has
-            // landed in a language they do not read needs in order to get back out.
-            // The row's own label changes with the language like everything else; between
-            // "Språk / Norsk" and "Language / English" there is nothing to be lost in.
+            // The value is the language's own name for itself, never translated: it is what
+            // someone who has landed in a language they do not read needs in order to get out.
             label = strings.languageSetting,
             value = language.label,
-            onClick = {
-                onSetLanguage(
-                    when (language) {
-                        Language.English -> Language.Norwegian
-                        Language.Norwegian -> Language.English
-                    },
-                )
-            },
+            onClick = { onOpenChoice(ChoiceSetting.Language) },
             toggled = null,
         )
     }
+}
+
+/** One option on a [ChoiceScreen]. */
+class ChoiceOption(val title: String, val detail: String?, val selected: Boolean, val onPick: () -> Unit)
+
+/**
+ * A setting's own page: every option on a row with what it means, the current one ticked.
+ * The same shape as Prat's choosers. Picking an option sets it and goes back; the top bar's
+ * back arrow leaves without changing anything.
+ */
+@Composable
+fun ColumnScope.ChoiceScreen(options: List<ChoiceOption>) {
+    LightScrollView(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .padding(horizontal = 1f.gridUnitsAsDp()),
+    ) {
+        options.forEach { option ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .lightClickable(onClick = option.onPick)
+                    .padding(vertical = 0.75f.gridUnitsAsDp()),
+            ) {
+                LightText(
+                    text = if (option.selected) "${option.title}  ✓" else option.title,
+                    variant = LightTextVariant.Heading,
+                )
+                if (option.detail != null) {
+                    LightText(text = option.detail, variant = LightTextVariant.Detail, lighten = true)
+                }
+            }
+        }
+    }
+}
+
+/** The options for [setting], in the order they are shown. */
+fun choiceOptions(
+    setting: ChoiceSetting,
+    useFor: UseFor,
+    sortOrder: SortOrder,
+    language: Language,
+    strings: com.thelightphone.nature.text.NatureStrings,
+    onSetUseFor: (UseFor) -> Unit,
+    onSetSortOrder: (SortOrder) -> Unit,
+    onSetLanguage: (Language) -> Unit,
+): List<ChoiceOption> = when (setting) {
+    ChoiceSetting.UseFor -> listOf(
+        ChoiceOption(strings.useForBoth, strings.useForBothDetail, useFor == UseFor.Both) { onSetUseFor(UseFor.Both) },
+        ChoiceOption(strings.useForBirds, strings.useForBirdsDetail, useFor == UseFor.Birds) { onSetUseFor(UseFor.Birds) },
+        ChoiceOption(strings.useForPlants, strings.useForPlantsDetail, useFor == UseFor.Plants) { onSetUseFor(UseFor.Plants) },
+    )
+    ChoiceSetting.Order -> SortOrder.entries.map { order ->
+        ChoiceOption(orderLabel(order, strings), null, order == sortOrder) { onSetSortOrder(order) }
+    }
+    ChoiceSetting.Language -> Language.entries.map { lang ->
+        ChoiceOption(lang.label, null, lang == language) { onSetLanguage(lang) }
+    }
+}
+
+fun choiceTitle(setting: ChoiceSetting, strings: com.thelightphone.nature.text.NatureStrings): String =
+    when (setting) {
+        ChoiceSetting.UseFor -> strings.useForSetting
+        ChoiceSetting.Order -> strings.order
+        ChoiceSetting.Language -> strings.languageSetting
+    }
+
+private fun useForLabel(useFor: UseFor, strings: com.thelightphone.nature.text.NatureStrings) = when (useFor) {
+    UseFor.Both -> strings.useForBoth
+    UseFor.Birds -> strings.useForBirds
+    UseFor.Plants -> strings.useForPlants
+}
+
+private fun orderLabel(order: SortOrder, strings: com.thelightphone.nature.text.NatureStrings) = when (order) {
+    SortOrder.Alphabetical -> strings.orderAlphabetical
+    SortOrder.Newest -> strings.orderNewest
 }
 
 @Composable

@@ -74,6 +74,19 @@ object EnglishStrings : NatureStrings {
         "Plants are identified by Pl@ntNet, which needs your own free key.\n\n" +
             "Get one at my.plantnet.org, then tap here to enter it."
     override val plantNetKeyRejected = "Pl@ntNet did not accept the key. Check it in Settings."
+    override val keyChecking = "Checking the key with Pl@ntNet…"
+    override fun keyWorks(dailyIdentifications: Int?) =
+        "The key works and is saved." +
+            (dailyIdentifications?.let { "\n\nIt allows $it plant identifications a day." } ?: "") +
+            "\n\nTap to continue."
+    override val keyRefused =
+        "Pl@ntNet did not accept this key, so it was not saved.\n\nTap to try again."
+    override val keyUnchecked =
+        "Pl@ntNet could not be reached to check the key. It is saved, and will be checked " +
+            "the first time you identify a plant.\n\nTap to continue."
+    override val useForBothDetail = "Birds by their song, plants from a photo."
+    override val useForBirdsDetail = "Only birds. The plants button and plants in Found are hidden."
+    override val useForPlantsDetail = "Only plants. The birds button and birds in Found are hidden."
     override val on = "On"
     override val off = "Off"
 

@@ -83,6 +83,19 @@ object NorwegianStrings : NatureStrings {
         "Planter gjenkjennes av Pl@ntNet, som trenger din egen gratis nøkkel.\n\n" +
             "Hent en på my.plantnet.org, og trykk her for å skrive den inn."
     override val plantNetKeyRejected = "Pl@ntNet godtok ikke nøkkelen. Sjekk den under Innstillinger."
+    override val keyChecking = "Sjekker nøkkelen hos Pl@ntNet…"
+    override fun keyWorks(dailyIdentifications: Int?) =
+        "Nøkkelen virker og er lagret." +
+            (dailyIdentifications?.let { "\n\nDen gir $it plantegjenkjenninger om dagen." } ?: "") +
+            "\n\nTrykk for å fortsette."
+    override val keyRefused =
+        "Pl@ntNet godtok ikke denne nøkkelen, så den ble ikke lagret.\n\nTrykk for å prøve igjen."
+    override val keyUnchecked =
+        "Fikk ikke kontakt med Pl@ntNet for å sjekke nøkkelen. Den er lagret, og sjekkes " +
+            "første gang du gjenkjenner en plante.\n\nTrykk for å fortsette."
+    override val useForBothDetail = "Fugler på sangen, planter fra et bilde."
+    override val useForBirdsDetail = "Bare fugler. Planteknappen og plantene i Funnet skjules."
+    override val useForPlantsDetail = "Bare planter. Fugleknappen og fuglene i Funnet skjules."
     override val on = "På"
     override val off = "Av"
 

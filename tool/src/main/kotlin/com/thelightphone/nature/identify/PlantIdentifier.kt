@@ -74,6 +74,9 @@ class PlantIdentifier(
      * before anything appears on screen, and two of those answers would always be thrown
      * away. The one that is kept is worth the wait.
      */
+    /** Whether [key] works, asked of Pl@ntNet before it is saved. */
+    suspend fun checkKey(key: String): KeyCheck = api.checkKey(key)
+
     suspend fun enrich(candidate: Candidate): Candidate {
         val fromPlantNet = api.norwegianName(candidate.scientificName, apiKey)
         // Artsdatabanken is asked either way: even when Pl@ntNet has named the plant, it

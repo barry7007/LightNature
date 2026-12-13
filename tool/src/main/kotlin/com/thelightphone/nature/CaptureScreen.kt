@@ -100,6 +100,12 @@ fun ColumnScope.PlantNetKeyNotice(onEnterKey: () -> Unit) {
     Message(LocalStrings.current.plantNetKeyNeeded, onTap = onEnterKey)
 }
 
+/** The result of checking a Pl@ntNet key; tapping anywhere moves on. */
+@Composable
+fun ColumnScope.KeyResultScreen(text: String, onTap: () -> Unit) {
+    Message(text, onTap = onTap)
+}
+
 /** Placeholder for the BIRDS tab until the recorder lands (section 5). */
 @Composable
 fun ColumnScope.BirdRecorderScreen() {

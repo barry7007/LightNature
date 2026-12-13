@@ -20,6 +20,7 @@ import com.thelightphone.nature.prefs.NaturePreferences
 import com.thelightphone.nature.species.PlaceNames
 import com.thelightphone.nature.prefs.SortOrder
 import com.thelightphone.nature.prefs.UseFor
+import com.thelightphone.nature.identify.KeyCheck
 import com.thelightphone.nature.text.Language
 import com.thelightphone.nature.text.NatureStrings
 import com.thelightphone.nature.text.messageFor
@@ -100,7 +101,19 @@ sealed interface NatureScreen {
      * brings its own top bar and keyboard; reached from Settings or from PLANTS' notice.
      */
     data object PlantNetKey : NatureScreen
+
+    /** The result of checking a key that was just entered. Replaces the editor in the stack. */
+    data object KeyResult : NatureScreen
+
+    /**
+     * A full page for picking one setting's value, like Prat's choosers: every option on its
+     * own row with what it means, the current one ticked. Picking one goes straight back.
+     */
+    data class Choose(val setting: ChoiceSetting) : NatureScreen
 }
+
+/** The settings that are picked on a [NatureScreen.Choose] page rather than toggled in place. */
+enum class ChoiceSetting { UseFor, Order, Language }
 
 /** The root that sits at the bottom of [tab]'s stack. */
 fun rootOf(tab: NatureTab): NatureScreen = when (tab) {
@@ -185,6 +198,9 @@ data class NatureUiState(
     /** Which kingdoms are switched on. Decides the bottom bar and what Found lists. */
     val useFor: UseFor = UseFor.Both,
     val plantNetKey: String = "",
+    /** The key on the [NatureScreen.KeyResult] page and what Pl@ntNet said about it. */
+    val keyCheck: KeyCheck? = null,
+    val pendingKey: String? = null,
     val busy: Boolean = false,
     val error: String? = null,
 ) {
@@ -552,9 +568,52 @@ class NatureViewModel(
         viewModelScope.launch { preferences.setUseFor(useFor) }
     }
 
-    /** The key editor's submit: saves the key and closes the editor. */
+    /**
+     * The key editor's submit. The key is checked with Pl@ntNet before it is kept: the editor
+     * is replaced by the check's page, and a key Pl@ntNet refuses is never saved. If Pl@ntNet
+     * cannot be reached the key is saved anyway; the first identification will tell.
+     */
     fun savePlantNetKey(key: String) {
-        viewModelScope.launch { preferences.setPlantNetKey(key.trim()) }
+        val trimmed = key.trim()
+        val current = _uiState.value
+        val stack = current.stacks[current.tab].orEmpty().dropLast(1) + NatureScreen.KeyResult
+        _uiState.value = current.copy(
+            stacks = current.stacks + (current.tab to stack),
+            keyCheck = KeyCheck.Checking,
+            pendingKey = trimmed,
+        )
+        viewModelScope.launch {
+            val result = if (trimmed.isEmpty()) KeyCheck.Rejected else plantIdentifier.checkKey(trimmed)
+            if (result !is KeyCheck.Rejected) preferences.setPlantNetKey(trimmed)
+            _uiState.value = _uiState.value.copy(keyCheck = result)
+        }
+    }
+
+    /** A tap on the check's page: back to the editor after a refusal, otherwise onwards. */
+    fun closeKeyCheck() {
+        val current = _uiState.value
+        when (current.keyCheck) {
+            KeyCheck.Checking -> return
+            KeyCheck.Rejected -> {
+                val stack = current.stacks[current.tab].orEmpty().dropLast(1) + NatureScreen.PlantNetKey
+                _uiState.value = current.copy(stacks = current.stacks + (current.tab to stack), keyCheck = null)
+            }
+            else -> {
+                back()
+                _uiState.value = _uiState.value.copy(keyCheck = null, pendingKey = null)
+            }
+        }
+    }
+
+    /** The key editor's own back: leaves without saving or checking anything. */
+    fun cancelKeyEdit() {
+        back()
+        _uiState.value = _uiState.value.copy(pendingKey = null)
+    }
+
+    /** A pick on a [NatureScreen.Choose] page: set it and go back to Settings. */
+    fun choose(apply: () -> Unit) {
+        apply()
         back()
     }
 

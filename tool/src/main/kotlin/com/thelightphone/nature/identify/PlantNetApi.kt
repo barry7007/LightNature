@@ -27,6 +27,7 @@ import kotlinx.serialization.json.Json
 
 private const val PLANTNET_IDENTIFY_URL = "https://my-api.plantnet.org/v2/identify/all"
 private const val PLANTNET_SPECIES_URL = "https://my-api.plantnet.org/v2/species"
+private const val PLANTNET_QUOTA_URL = "https://my-api.plantnet.org/v2/quota"
 private const val NORWEGIAN_BOKMAL = "nb"
 private const val ENGLISH = "en"
 
@@ -62,6 +63,21 @@ data class PlantIdentification(
      *  says "ugraslovetenner" where a person would say "lovetann". */
     val norwegianName: String? get() = plantNetNorwegianName ?: artsdatabankenName
 }
+
+/** What Pl@ntNet said about a key. See [PlantNetApi.checkKey]. */
+sealed interface KeyCheck {
+    data object Checking : KeyCheck
+    /** [dailyIdentifications] is the key's daily identify quota, when Pl@ntNet says. */
+    data class Works(val dailyIdentifications: Int?) : KeyCheck
+    data object Rejected : KeyCheck
+    data object Unreachable : KeyCheck
+}
+
+@Serializable
+internal data class PlantNetQuota(val quota: PlantNetQuotaCounts? = null)
+
+@Serializable
+internal data class PlantNetQuotaCounts(val identify: Int? = null)
 
 @Serializable
 internal data class PlantNetResponse(val results: List<PlantNetResult> = emptyList())
@@ -200,6 +216,22 @@ internal class PlantNetApi {
             ?.commonNames
             ?.firstOrNull()
     }.getOrNull()
+
+    /**
+     * Asks Pl@ntNet whether [apiKey] is valid, without spending an identification: the quota
+     * endpoint is not metered. 200 means the key works (with today's identify quota, when
+     * given); 401/403 means it was refused; anything else, or no network, means unknown.
+     */
+    suspend fun checkKey(apiKey: String): KeyCheck = runCatching {
+        val response = client.get(PLANTNET_QUOTA_URL) { parameter("api-key", apiKey) }
+        when {
+            response.status.value == 401 || response.status.value == 403 -> KeyCheck.Rejected
+            response.status.isSuccess() -> KeyCheck.Works(
+                runCatching { response.body<PlantNetQuota>().quota?.identify }.getOrNull(),
+            )
+            else -> KeyCheck.Unreachable
+        }
+    }.getOrDefault(KeyCheck.Unreachable)
 
     fun close() = client.close()
 }

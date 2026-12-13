@@ -1,8 +1,8 @@
 [tool]
 id = "com.nature.lp3"
 label = "Nature"
-versionCode = 7
-versionName = "1.0.0"
+versionCode = 8
+versionName = "1.0.1"
 orientation = "portrait"
 # Camera identifies plants, the microphone identifies birds, and location tags an
 # observation (and will later narrow the bird model to species plausible here).
