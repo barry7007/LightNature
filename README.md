@@ -33,7 +33,7 @@ Birds need no key.
 Download the APK from [Releases](../../releases) and install it with adb:
 
 ```sh
-adb install LightNature-v1.0.0.apk
+adb install LightNature-v1.0.3.apk
 ```
 
 Later releases install over it and keep your finds.

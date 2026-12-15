@@ -22,8 +22,8 @@ object SpeciesPhoto {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** The lead image's URL, about [widthPx] wide, or null when the article has none. Blocking. */
-    fun birdPhotoUrl(scientificName: String, widthPx: Int = 320): String? {
+    /** The lead image's URL (330 px wide today), or null when the article has none. Blocking. */
+    fun birdPhotoUrl(scientificName: String): String? {
         if (scientificName.isBlank()) return null
         val title = URLEncoder.encode(scientificName.trim().replace(' ', '_'), "UTF-8")
         val connection = URL("https://en.wikipedia.org/api/rest_v1/page/summary/$title")
@@ -36,10 +36,9 @@ object SpeciesPhoto {
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             val thumbnail = json.parseToJsonElement(body).jsonObject["thumbnail"]?.jsonObject
                 ?: return null
-            val source = thumbnail["source"]?.jsonPrimitive?.content ?: return null
-            // Commons thumbnails carry their width in the path ("/320px-Name.jpg"); asking
-            // for another width is just a different number there.
-            return source.replace(Regex("/\\d+px-"), "/${widthPx}px-")
+            // Used exactly as given. Wikimedia only serves certain widths and answers 400 to
+            // the rest, so writing another width into the path can stop working at any time.
+            return thumbnail["source"]?.jsonPrimitive?.content
         } finally {
             connection.disconnect()
         }

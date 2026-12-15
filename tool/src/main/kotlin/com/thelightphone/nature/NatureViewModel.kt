@@ -280,6 +280,19 @@ class NatureViewModel(
                     strings = stringsFor(settings.language)
                 }
         }
+        viewModelScope.launch { fetchMissingBirdPhotos() }
+    }
+
+    /**
+     * Birds saved without a photo — no signal at the time, or a version whose photo download
+     * failed — get one the next time the tool opens. The list redraws as each one lands.
+     */
+    private suspend fun fetchMissingBirdPhotos() {
+        database.observations().speciesWithoutPhoto().forEach { scientificName ->
+            speciesPhotos.fetch(scientificName)?.let { photo ->
+                database.observations().setMissingPhoto(scientificName, photo)
+            }
+        }
     }
 
     /** Dismisses a failed identification and returns the viewfinder. */

@@ -87,6 +87,24 @@ interface ObservationDao {
     )
     suspend fun deleteSpecies(kind: Kind, speciesKey: String): Int
 
+    /** Bird species that were saved without a photo of the species. */
+    @Query(
+        """
+        SELECT DISTINCT scientificName FROM observations
+        WHERE kind = :kind AND referencePhotoPath IS NULL AND scientificName IS NOT NULL
+        """
+    )
+    suspend fun speciesWithoutPhoto(kind: Kind = Kind.Bird): List<String>
+
+    /** Gives every sighting of [scientificName] that has no photo of the species this one. */
+    @Query(
+        """
+        UPDATE observations SET referencePhotoPath = :photo
+        WHERE kind = :kind AND scientificName = :scientificName AND referencePhotoPath IS NULL
+        """
+    )
+    suspend fun setMissingPhoto(scientificName: String, photo: String, kind: Kind = Kind.Bird): Int
+
     @Insert
     suspend fun insert(observation: Observation): Long
 

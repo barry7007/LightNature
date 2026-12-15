@@ -41,6 +41,6 @@ class SpeciesPhotoStore(filesDir: File) {
             file.name
         }.getOrNull()
         // A missing photo is not a failure worth reporting: the species page simply has
-        // no picture, and the next identification will try again.
+        // no picture, and it is tried again the next time the tool opens.
     }
 }
