@@ -32,6 +32,9 @@ class SpeciesPhotoStore(filesDir: File) {
             val part = File(directory, "$name.part")
             val connection = URL(url).openConnection() as HttpURLConnection
             connection.setRequestProperty("User-Agent", SpeciesPhoto.USER_AGENT)
+            // Saving waits for this download, and without limits a dead connection waits forever.
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
             try {
                 connection.inputStream.use { input -> part.outputStream().use(input::copyTo) }
             } finally {

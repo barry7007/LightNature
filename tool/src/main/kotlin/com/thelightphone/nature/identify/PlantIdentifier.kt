@@ -54,7 +54,12 @@ class PlantIdentifier(
 
         val identifications = api.identify(bitmap, apiKey).getOrThrow()
 
-        identifications.map { identification ->
+        // Matches that would read "0%" are noise beside a real one. If that is all there is,
+        // the best of them is still shown: better one doubtful name than an empty page.
+        val plausible = identifications.filter { it.confidencePercent >= 1 }
+            .ifEmpty { identifications.take(1) }
+
+        plausible.map { identification ->
             Candidate(
                 kind = Kind.Plant,
                 scientificName = identification.latinName,
